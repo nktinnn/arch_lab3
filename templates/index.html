@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чешская крона - Система синхронизации и отчётов</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Система синхронизации и отчётов по курсу чешской кроны</h1>
+        
+        <div class="form-group">
+            <h2>Синхронизация данных</h2>
+            <form id="sync-form">
+                <div class="form-group">
+                    <label for="start-date">Начальная дата:</label>
+                    <input type="date" id="start-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="end-date">Конечная дата:</label>
+                    <input type="date" id="end-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="sync-currencies">Валюты (через запятую, например: USD,EUR,GBP):</label>
+                    <input type="text" id="sync-currencies" placeholder="USD,EUR,GBP" required>
+                </div>
+                <button type="submit">Синхронизировать данные</button>
+            </form>
+        </div>
+        
+        <div class="form-group">
+            <h2>Получение отчёта</h2>
+            <form id="report-form">
+                <div class="form-group">
+                    <label for="report-start-date">Начальная дата:</label>
+                    <input type="date" id="report-start-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="report-end-date">Конечная дата:</label>
+                    <input type="date" id="report-end-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="currencies">Валюты (через запятую, например: USD,EUR,GBP):</label>
+                    <input type="text" id="currencies" placeholder="USD,EUR,GBP" required>
+                </div>
+                <button type="submit">Получить отчёт</button>
+            </form>
+        </div>
+        
+        <div id="report" class="report"></div>
+    </div>
+    
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

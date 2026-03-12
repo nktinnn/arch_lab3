@@ -1,0 +1,47 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: czech-crown
+  namespace: czech-crown
+spec:
+  schedule: "0 1 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: sync-client
+            image: postgres:16-alpine
+            env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: czech-crown
+                  key: db-password
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: czech-crown
+                  key: db-user
+            - name: PGHOST
+              valueFrom:
+                secretKeyRef:
+                  name: czech-crown
+                  key: db-host
+            - name: PGDATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: czech-crown
+                  key: db-name
+            command:
+            - sh
+            - -c
+            - |
+              YESTERDAY=$(date -u -d "yesterday" +"%Y-%m-%d" 2>/dev/null || date -u -v-1d +"%Y-%m-%d")
+              RESPONSE=$(wget -q -O - "https://api.frankfurter.app/${YESTERDAY}?from=CZK&to=USD")
+              DATE=$(echo "$RESPONSE" | grep -o '"date":"[^"]*"' | cut -d'"' -f4)
+              RATE=$(echo "$RESPONSE" | grep -o '"USD":[0-9.]*' | cut -d':' -f2)
+              if [ -n "$RATE" ]; then
+                psql -c "INSERT INTO exchange_rates (currency, amount, code, rate, date) VALUES ('USD', 1, 'USD', ${RATE}, '${DATE}') ON CONFLICT (code, date) DO UPDATE SET rate = EXCLUDED.rate;"
+              fi
+          restartPolicy: OnFailure

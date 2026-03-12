@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: czech-crown
+  namespace: czech-crown
+data:
+  config.yaml: |
+    server:
+      port: 8080
+    database:
+      host: postgres.czech-crown.svc.cluster.local
+      port: 5432
+      user: $(DB_USER)
+      password: $(DB_PASSWORD)
+      dbname: $(DB_NAME)
+      sslmode: disable
+    sync:
+      currencies: ["USD", "EUR", "GBP", "JPY", "CNY"]
+      cron_schedule: "0 1 * * *"
+    api:
+      base_url: https://www.cnb.cz/en/financial_markets/foreign_exchange_market/exchange_rate_fixing

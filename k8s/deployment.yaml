@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: czech-crown
+  namespace: czech-crown
+  labels:
+    app: czech-crown
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: czech-crown
+  template:
+    metadata:
+      labels:
+        app: czech-crown
+    spec:
+      containers:
+      - name: czech-crown
+        image: 192.168.1.200:5000/archlabs/czech-crown-sync:v1.10-amd64
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DB_HOST
+          valueFrom:
+            secretKeyRef:
+              name: czech-crown
+              key: db-host
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: czech-crown
+              key: db-user
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: czech-crown
+              key: db-password
+        - name: DB_NAME
+          valueFrom:
+            secretKeyRef:
+              name: czech-crown
+              key: db-name
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "250m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 12
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          periodSeconds: 10
+          timeoutSeconds: 2
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 8080
+          periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 3
+          successThreshold: 1
+          initialDelaySeconds: 2
